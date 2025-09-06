@@ -1,0 +1,249 @@
+<!-- Maintenance Mode Error Page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scheduled Maintenance - SSB Coach 1A</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .maintenance-container {
+            text-align: center;
+            color: white;
+            padding: 2rem;
+            max-width: 600px;
+        }
+        .maintenance-icon {
+            font-size: 5rem;
+            margin-bottom: 2rem;
+            color: #fbbf24;
+        }
+        .maintenance-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        .maintenance-message {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+        .countdown-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 2rem 0;
+            backdrop-filter: blur(10px);
+        }
+        .countdown {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .time-unit {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        .time-number {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+        }
+        .time-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+            width: 0%;
+            transition: width 1s ease;
+        }
+        .btn-contact {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+        }
+        .btn-contact:hover {
+            background: rgba(255,255,255,0.3);
+            color: white;
+            transform: translateY(-2px);
+        }
+        .social-links {
+            margin-top: 2rem;
+        }
+        .social-links a {
+            color: white;
+            font-size: 1.5rem;
+            margin: 0 10px;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+        .social-links a:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="maintenance-container">
+        <div class="maintenance-icon">
+            <i class="fas fa-tools"></i>
+        </div>
+        
+        <h1 class="maintenance-title">We'll Be Back Soon!</h1>
+        
+        <p class="maintenance-message">
+            SSB Coach 1A is currently undergoing scheduled maintenance to bring you better features and improved performance. 
+            We appreciate your patience and will be back online shortly.
+        </p>
+        
+        <div class="countdown-container">
+            <h3 class="mb-3">Estimated Time Remaining</h3>
+            
+            <div class="countdown" id="countdown">
+                <div class="time-unit">
+                    <span class="time-number" id="hours">02</span>
+                    <span class="time-label">Hours</span>
+                </div>
+                <div class="time-unit">
+                    <span class="time-number" id="minutes">30</span>
+                    <span class="time-label">Minutes</span>
+                </div>
+                <div class="time-unit">
+                    <span class="time-number" id="seconds">45</span>
+                    <span class="time-label">Seconds</span>
+                </div>
+                <div class="time-unit">
+                    <span class="time-number" id="progress">65</span>
+                    <span class="time-label">% Done</span>
+                </div>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <h5 class="mb-3">What We're Working On</h5>
+            <ul class="list-unstyled text-start" style="max-width: 400px; margin: 0 auto;">
+                <li class="mb-2"><i class="fas fa-check text-warning me-2"></i> Database optimization</li>
+                <li class="mb-2"><i class="fas fa-check text-warning me-2"></i> New practice tests</li>
+                <li class="mb-2"><i class="fas fa-spinner fa-spin text-warning me-2"></i> Enhanced analytics</li>
+                <li class="mb-2"><i class="fas fa-clock text-muted me-2"></i> Mobile app improvements</li>
+            </ul>
+        </div>
+        
+        <a href="mailto:support@ssbcoach1a.com" class="btn-contact">
+            <i class="fas fa-envelope me-2"></i>Contact Support
+        </a>
+        
+        <div class="social-links">
+            <a href="#" title="Facebook"><i class="fab fa-facebook"></i></a>
+            <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="#" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+            <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+        </div>
+        
+        <div class="mt-4">
+            <small class="opacity-75">
+                For urgent matters, contact us at <strong>support@ssbcoach1a.com</strong><br>
+                Follow our social media for real-time updates
+            </small>
+        </div>
+    </div>
+
+    <script>
+        // Countdown timer
+        let targetTime = new Date().getTime() + (2.5 * 60 * 60 * 1000); // 2.5 hours from now
+        let totalDuration = 2.5 * 60 * 60; // Total maintenance duration in seconds
+        
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const timeLeft = targetTime - now;
+            
+            if (timeLeft <= 0) {
+                // Maintenance complete
+                document.body.innerHTML = `
+                    <div class="maintenance-container">
+                        <div class="maintenance-icon" style="color: #10b981;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h1 class="maintenance-title">Maintenance Complete!</h1>
+                        <p class="maintenance-message">We're back online with improved performance and new features.</p>
+                        <a href="/" class="btn-contact">Return to SSB Coach 1A</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+            const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+            
+            // Calculate progress
+            const elapsed = totalDuration - (timeLeft / 1000);
+            const progress = Math.min((elapsed / totalDuration) * 100, 100);
+            
+            // Update display
+            document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+            document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+            document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+            document.getElementById('progress').textContent = Math.round(progress);
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+        
+        // Update countdown every second
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+        
+        // Track maintenance page visits
+        if (typeof gtag !== 'undefined') {
+            gtag('event', 'maintenance_page_view', {
+                page_title: 'Maintenance Mode',
+                maintenance_start: new Date().toISOString()
+            });
+        }
+        
+        // Check for maintenance end every 30 seconds
+        setInterval(() => {
+            fetch('/health')
+                .then(response => {
+                    if (response.ok) {
+                        window.location.href = '/';
+                    }
+                })
+                .catch(() => {
+                    // Still in maintenance mode
+                });
+        }, 30000);
+    </script>
+</body>
+</html>

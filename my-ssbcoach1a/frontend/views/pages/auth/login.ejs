@@ -1,0 +1,175 @@
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-star-of-life text-primary fa-3x mb-3"></i>
+                        <h2 class="card-title mb-1">Welcome Back</h2>
+                        <p class="text-muted">Sign in to your SSB Coach 1A account</p>
+                    </div>
+
+                    <% if (errors && errors.length > 0) { %>
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                <% errors.forEach(function(error) { %>
+                                    <li><%= error.msg %></li>
+                                <% }); %>
+                            </ul>
+                        </div>
+                    <% } %>
+
+                    <form action="/auth/login" method="POST" novalidate>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-envelope"></i>
+                                </span>
+                                <input 
+                                    type="email" 
+                                    class="form-control" 
+                                    id="email" 
+                                    name="email" 
+                                    value="<%= formData ? formData.email || '' : '' %>"
+                                    placeholder="Enter your email"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                                <input 
+                                    type="password" 
+                                    class="form-control" 
+                                    id="password" 
+                                    name="password" 
+                                    placeholder="Enter your password"
+                                    required
+                                >
+                                <button 
+                                    class="btn btn-outline-secondary" 
+                                    type="button" 
+                                    onclick="togglePassword('password')"
+                                    tabindex="-1"
+                                >
+                                    <i class="fas fa-eye" id="password-toggle-icon"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input 
+                                type="checkbox" 
+                                class="form-check-input" 
+                                id="remember" 
+                                name="remember"
+                                <%= formData && formData.remember ? 'checked' : '' %>
+                            >
+                            <label class="form-check-label" for="remember">
+                                Remember me for 7 days
+                            </label>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                Sign In
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <a href="/auth/forgot-password" class="text-decoration-none">
+                            <i class="fas fa-question-circle me-1"></i>
+                            Forgot your password?
+                        </a>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="text-center">
+                        <p class="text-muted mb-2">Don't have an account?</p>
+                        <a href="/auth/register" class="btn btn-outline-primary">
+                            <i class="fas fa-user-plus me-2"></i>
+                            Create New Account
+                        </a>
+                    </div>
+
+                    <!-- Social Login Options (Optional) -->
+                    <div class="text-center mt-4">
+                        <p class="text-muted small">Or sign in with</p>
+                        <div class="d-flex justify-content-center gap-2">
+                            <button class="btn btn-outline-danger btn-sm" onclick="socialLogin('google')">
+                                <i class="fab fa-google me-1"></i>Google
+                            </button>
+                            <button class="btn btn-outline-primary btn-sm" onclick="socialLogin('facebook')">
+                                <i class="fab fa-facebook-f me-1"></i>Facebook
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Demo Accounts Info -->
+            <div class="card mt-3 border-warning">
+                <div class="card-body text-center py-3">
+                    <small class="text-muted">
+                        <strong>Demo Accounts:</strong><br>
+                        <span class="badge bg-info me-2">Student:</span> arjun@ssbcoach1a.com / admin123<br>
+                        <span class="badge bg-warning text-dark me-2">Premium:</span> priya@ssbcoach1a.com / admin123<br>
+                        <span class="badge bg-danger me-2">Admin:</span> admin@ssbcoach1a.com / admin123
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const icon = document.getElementById(fieldId + '-toggle-icon');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+        field.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+}
+
+function socialLogin(provider) {
+    // Implementation for social login
+    alert(`${provider} login integration coming soon!`);
+}
+
+// Form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    
+    if (!email || !password) {
+        e.preventDefault();
+        alert('Please fill in all required fields.');
+        return false;
+    }
+    
+    if (!isValidEmail(email)) {
+        e.preventDefault();
+        alert('Please enter a valid email address.');
+        return false;
+    }
+});
+
+function isValidEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+}
+</script>

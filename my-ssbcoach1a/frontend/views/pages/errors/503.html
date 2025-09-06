@@ -1,0 +1,194 @@
+<!-- Database Connection Error Page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Temporarily Unavailable - SSB Coach 1A</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .error-container {
+            text-align: center;
+            color: white;
+            padding: 2rem;
+            max-width: 600px;
+        }
+        .error-code {
+            font-size: 6rem;
+            font-weight: bold;
+            margin-bottom: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .error-message {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+        .error-description {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+        .btn-retry {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+        .btn-retry:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.5);
+            color: white;
+            transform: translateY(-2px);
+        }
+        .status-box {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            backdrop-filter: blur(10px);
+        }
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-left: 10px;
+        }
+        .status-ok { background-color: #28a745; }
+        .status-error { background-color: #dc3545; }
+        .status-warning { background-color: #ffc107; }
+        .retry-timer {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-code">503</div>
+        <div class="error-message">Service Temporarily Unavailable</div>
+        <div class="error-description">
+            We're experiencing technical difficulties with our database connection. 
+            Our team has been notified and is working to resolve this issue as quickly as possible.
+        </div>
+        
+        <div class="mb-4">
+            <button onclick="window.location.reload()" class="btn btn-retry">
+                <i class="fas fa-redo me-2"></i>Try Again
+            </button>
+            <a href="/" class="btn btn-retry" style="text-decoration: none;">
+                <i class="fas fa-home me-2"></i>Go Home
+            </a>
+        </div>
+        
+        <div class="status-box">
+            <h5 class="mb-3"><i class="fas fa-heartbeat me-2"></i>System Status</h5>
+            
+            <div class="status-item">
+                <span>Web Server</span>
+                <span class="status-indicator status-ok"></span>
+            </div>
+            <div class="status-item">
+                <span>API Server</span>
+                <span class="status-indicator status-warning"></span>
+            </div>
+            <div class="status-item">
+                <span>Database</span>
+                <span class="status-indicator status-error"></span>
+            </div>
+            
+            <hr class="my-3 opacity-50">
+            
+            <div class="text-center">
+                <div class="mb-2">
+                    <strong>Estimated Recovery Time</strong>
+                </div>
+                <div class="retry-timer" id="countdown">Auto-retry in <span id="timer">30</span> seconds</div>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <p class="opacity-75">
+                <i class="fas fa-envelope me-2"></i>
+                Updates: <a href="mailto:support@ssbcoach1a.com" style="color: white; text-decoration: underline;">support@ssbcoach1a.com</a> 
+                | Status: <a href="/status" style="color: white; text-decoration: underline;">status.ssbcoach1a.com</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Auto-retry countdown
+        let timeLeft = 30;
+        const timerElement = document.getElementById('timer');
+        
+        const countdown = setInterval(() => {
+            timeLeft--;
+            timerElement.textContent = timeLeft;
+            
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                window.location.reload();
+            }
+        }, 1000);
+        
+        // Track 503 errors for analytics
+        if (typeof gtag !== 'undefined') {
+            gtag('event', '503_error', {
+                page_location: window.location.href,
+                page_title: document.title,
+                error_type: 'database_connection'
+            });
+        }
+        
+        // Show maintenance info if available
+        if (localStorage.getItem('maintenanceMode')) {
+            document.querySelector('.error-description').innerHTML = 
+                'We are currently performing scheduled maintenance to improve our services. ' +
+                'Expected completion time: ' + localStorage.getItem('maintenanceEndTime');
+        }
+        
+        // Connection test
+        async function testConnection() {
+            try {
+                const response = await fetch('/health', { 
+                    method: 'GET',
+                    cache: 'no-cache' 
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.status === 'healthy') {
+                        window.location.reload();
+                    }
+                }
+            } catch (error) {
+                console.log('Service still unavailable');
+            }
+        }
+        
+        // Test connection every 10 seconds
+        setInterval(testConnection, 10000);
+    </script>
+</body>
+</html>

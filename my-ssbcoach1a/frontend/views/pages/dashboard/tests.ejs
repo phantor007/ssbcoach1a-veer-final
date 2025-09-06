@@ -1,0 +1,487 @@
+<!-- Dashboard Test History Page -->
+<div class="dashboard-header py-4">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-2 text-white">
+                        <li class="breadcrumb-item"><a href="/dashboard" class="text-white-50">Dashboard</a></li>
+                        <li class="breadcrumb-item active text-white">Test History</li>
+                    </ol>
+                </nav>
+                <h1 class="h3 mb-0">My Test History</h1>
+            </div>
+            <div class="col-auto">
+                <a href="/tests" class="btn btn-warning">
+                    <i class="fas fa-plus me-2"></i>Take New Test
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <!-- Performance Summary Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="card border-primary">
+                <div class="card-body text-center">
+                    <div class="text-primary mb-2">
+                        <i class="fas fa-clipboard-list fa-2x"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1"><%= testAttempts.length %></h4>
+                    <p class="text-muted mb-0">Total Tests Taken</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <div class="text-success mb-2">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                    <% 
+                        const completedTests = testAttempts.filter(attempt => attempt.status === 'completed');
+                        const averageScore = completedTests.length > 0 ? 
+                            (completedTests.reduce((sum, attempt) => sum + (attempt.percentage || 0), 0) / completedTests.length).toFixed(1) : 0;
+                    %>
+                    <h4 class="fw-bold mb-1"><%= averageScore %>%</h4>
+                    <p class="text-muted mb-0">Average Score</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="card border-warning">
+                <div class="card-body text-center">
+                    <div class="text-warning mb-2">
+                        <i class="fas fa-medal fa-2x"></i>
+                    </div>
+                    <% 
+                        const highScore = completedTests.length > 0 ? 
+                            Math.max(...completedTests.map(attempt => attempt.percentage || 0)) : 0;
+                    %>
+                    <h4 class="fw-bold mb-1"><%= highScore %>%</h4>
+                    <p class="text-muted mb-0">Highest Score</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="card border-info">
+                <div class="card-body text-center">
+                    <div class="text-info mb-2">
+                        <i class="fas fa-clock fa-2x"></i>
+                    </div>
+                    <% 
+                        const totalTime = completedTests.reduce((sum, attempt) => sum + (attempt.time_taken || 0), 0);
+                        const avgTime = completedTests.length > 0 ? Math.round(totalTime / completedTests.length) : 0;
+                    %>
+                    <h4 class="fw-bold mb-1"><%= avgTime %>min</h4>
+                    <p class="text-muted mb-0">Average Time</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <select class="form-select" id="testTypeFilter">
+                                <option value="">All Test Types</option>
+                                <option value="OIR">OIR Tests</option>
+                                <option value="PPDT">PPDT Tests</option>
+                                <option value="SRT">SRT Tests</option>
+                                <option value="WAT">WAT Tests</option>
+                                <option value="TAT">TAT Tests</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <select class="form-select" id="statusFilter">
+                                <option value="">All Status</option>
+                                <option value="completed">Completed</option>
+                                <option value="in_progress">In Progress</option>
+                                <option value="abandoned">Abandoned</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <select class="form-select" id="timeFilter">
+                                <option value="">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="week">This Week</option>
+                                <option value="month">This Month</option>
+                                <option value="quarter">Last 3 Months</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <div class="input-group">
+                                <input type="search" class="form-control" placeholder="Search tests..." id="searchInput">
+                                <button class="btn btn-outline-secondary" type="button">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-primary" onclick="exportResults()">
+                    <i class="fas fa-download me-2"></i>Export
+                </button>
+                <button class="btn btn-outline-secondary" onclick="resetFilters()">
+                    <i class="fas fa-undo me-2"></i>Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test History Table -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-light">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history me-2"></i>Test Attempts
+                </h5>
+                <span class="badge bg-secondary"><%= testAttempts.length %> total</span>
+            </div>
+        </div>
+        
+        <div class="card-body p-0">
+            <% if (testAttempts.length === 0) { %>
+                <div class="text-center py-5">
+                    <div class="text-muted mb-3">
+                        <i class="fas fa-clipboard-list fa-3x"></i>
+                    </div>
+                    <h5 class="text-muted mb-3">No Test History</h5>
+                    <p class="text-muted mb-4">You haven't taken any tests yet. Start your SSB preparation journey now!</p>
+                    <a href="/tests" class="btn btn-primary">
+                        <i class="fas fa-rocket me-2"></i>Take Your First Test
+                    </a>
+                </div>
+            <% } else { %>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="testHistoryTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Test Details</th>
+                                <th>Type</th>
+                                <th>Score</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% testAttempts.forEach(function(attempt) { %>
+                                <tr class="test-row" data-test-type="<%= attempt.test_type %>" data-status="<%= attempt.status %>">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="me-3">
+                                                <% if (attempt.test_type === 'OIR') { %>
+                                                    <div class="bg-primary text-white rounded p-2">
+                                                        <i class="fas fa-brain"></i>
+                                                    </div>
+                                                <% } else if (attempt.test_type === 'PPDT') { %>
+                                                    <div class="bg-success text-white rounded p-2">
+                                                        <i class="fas fa-image"></i>
+                                                    </div>
+                                                <% } else if (attempt.test_type === 'SRT') { %>
+                                                    <div class="bg-warning text-white rounded p-2">
+                                                        <i class="fas fa-lightbulb"></i>
+                                                    </div>
+                                                <% } else if (attempt.test_type === 'WAT') { %>
+                                                    <div class="bg-info text-white rounded p-2">
+                                                        <i class="fas fa-spell-check"></i>
+                                                    </div>
+                                                <% } else { %>
+                                                    <div class="bg-secondary text-white rounded p-2">
+                                                        <i class="fas fa-clipboard-check"></i>
+                                                    </div>
+                                                <% } %>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-1"><%= attempt.test_title %></h6>
+                                                <small class="text-muted">
+                                                    <% if (attempt.test_difficulty) { %>
+                                                        <span class="badge bg-light text-dark me-1"><%= attempt.test_difficulty %></span>
+                                                    <% } %>
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    
+                                    <td>
+                                        <span class="badge bg-primary"><%= attempt.test_type %></span>
+                                    </td>
+                                    
+                                    <td>
+                                        <% if (attempt.status === 'completed') { %>
+                                            <div class="d-flex align-items-center">
+                                                <div class="me-2">
+                                                    <% if (attempt.percentage >= 80) { %>
+                                                        <span class="text-success fw-bold"><%= attempt.percentage %>%</span>
+                                                    <% } else if (attempt.percentage >= 60) { %>
+                                                        <span class="text-warning fw-bold"><%= attempt.percentage %>%</span>
+                                                    <% } else { %>
+                                                        <span class="text-danger fw-bold"><%= attempt.percentage %>%</span>
+                                                    <% } %>
+                                                </div>
+                                                <small class="text-muted">(<%= attempt.score %>/<%= attempt.total_questions || 'N/A' %>)</small>
+                                            </div>
+                                        <% } else { %>
+                                            <span class="text-muted">-</span>
+                                        <% } %>
+                                    </td>
+                                    
+                                    <td>
+                                        <% if (attempt.time_taken) { %>
+                                            <span class="text-muted"><%= attempt.time_taken %>min</span>
+                                        <% } else { %>
+                                            <span class="text-muted">-</span>
+                                        <% } %>
+                                    </td>
+                                    
+                                    <td>
+                                        <% if (attempt.status === 'completed') { %>
+                                            <span class="badge bg-success">Completed</span>
+                                        <% } else if (attempt.status === 'in_progress') { %>
+                                            <span class="badge bg-warning">In Progress</span>
+                                        <% } else { %>
+                                            <span class="badge bg-secondary">Abandoned</span>
+                                        <% } %>
+                                    </td>
+                                    
+                                    <td>
+                                        <div class="text-muted small">
+                                            <%= new Date(attempt.created_at).toLocaleDateString('en-IN', { 
+                                                year: '2-digit', 
+                                                month: 'short', 
+                                                day: 'numeric' 
+                                            }) %>
+                                            <br>
+                                            <%= new Date(attempt.created_at).toLocaleTimeString('en-IN', { 
+                                                hour: '2-digit', 
+                                                minute: '2-digit' 
+                                            }) %>
+                                        </div>
+                                    </td>
+                                    
+                                    <td>
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <% if (attempt.status === 'completed') { %>
+                                                    <li>
+                                                        <a class="dropdown-item" href="/tests/<%= attempt.test_id %>/results/<%= attempt._id %>">
+                                                            <i class="fas fa-eye me-2"></i>View Results
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="dropdown-item" href="/tests/<%= attempt.test_id %>/review/<%= attempt._id %>">
+                                                            <i class="fas fa-search me-2"></i>Review Answers
+                                                        </a>
+                                                    </li>
+                                                <% } else if (attempt.status === 'in_progress') { %>
+                                                    <li>
+                                                        <a class="dropdown-item" href="/tests/<%= attempt.test_id %>/continue/<%= attempt._id %>">
+                                                            <i class="fas fa-play me-2"></i>Continue Test
+                                                        </a>
+                                                    </li>
+                                                <% } %>
+                                                <li>
+                                                    <a class="dropdown-item" href="/tests/<%= attempt.test_id %>">
+                                                        <i class="fas fa-redo me-2"></i>Retake Test
+                                                    </a>
+                                                </li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li>
+                                                    <a class="dropdown-item text-danger" href="#" onclick="deleteAttempt('<%= attempt._id %>')">
+                                                        <i class="fas fa-trash me-2"></i>Delete
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
+        </div>
+        
+        <% if (totalPages > 1) { %>
+            <div class="card-footer">
+                <nav aria-label="Test history pagination">
+                    <ul class="pagination justify-content-center mb-0">
+                        <% if (currentPage > 1) { %>
+                            <li class="page-item">
+                                <a class="page-link" href="/dashboard/tests?page=<%= currentPage - 1 %>">Previous</a>
+                            </li>
+                        <% } %>
+                        
+                        <% for (let i = Math.max(1, currentPage - 2); i <= Math.min(totalPages, currentPage + 2); i++) { %>
+                            <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                                <a class="page-link" href="/dashboard/tests?page=<%= i %>"><%= i %></a>
+                            </li>
+                        <% } %>
+                        
+                        <% if (currentPage < totalPages) { %>
+                            <li class="page-item">
+                                <a class="page-link" href="/dashboard/tests?page=<%= currentPage + 1 %>">Next</a>
+                            </li>
+                        <% } %>
+                    </ul>
+                </nav>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<script>
+// Filter functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const testTypeFilter = document.getElementById('testTypeFilter');
+    const statusFilter = document.getElementById('statusFilter');
+    const timeFilter = document.getElementById('timeFilter');
+    const searchInput = document.getElementById('searchInput');
+    const testRows = document.querySelectorAll('.test-row');
+
+    function applyFilters() {
+        const testType = testTypeFilter.value;
+        const status = statusFilter.value;
+        const timeFilter = document.getElementById('timeFilter').value;
+        const searchTerm = searchInput.value.toLowerCase();
+
+        testRows.forEach(row => {
+            let show = true;
+
+            // Test type filter
+            if (testType && row.dataset.testType !== testType) {
+                show = false;
+            }
+
+            // Status filter
+            if (status && row.dataset.status !== status) {
+                show = false;
+            }
+
+            // Search filter
+            if (searchTerm) {
+                const testTitle = row.querySelector('h6').textContent.toLowerCase();
+                if (!testTitle.includes(searchTerm)) {
+                    show = false;
+                }
+            }
+
+            row.style.display = show ? '' : 'none';
+        });
+
+        // Update visible count
+        const visibleRows = Array.from(testRows).filter(row => row.style.display !== 'none');
+        const countBadge = document.querySelector('.badge.bg-secondary');
+        if (countBadge) {
+            countBadge.textContent = `${visibleRows.length} showing`;
+        }
+    }
+
+    // Add event listeners
+    testTypeFilter.addEventListener('change', applyFilters);
+    statusFilter.addEventListener('change', applyFilters);
+    timeFilter.addEventListener('change', applyFilters);
+    searchInput.addEventListener('keyup', applyFilters);
+});
+
+function resetFilters() {
+    document.getElementById('testTypeFilter').value = '';
+    document.getElementById('statusFilter').value = '';
+    document.getElementById('timeFilter').value = '';
+    document.getElementById('searchInput').value = '';
+    
+    // Show all rows
+    document.querySelectorAll('.test-row').forEach(row => {
+        row.style.display = '';
+    });
+    
+    // Reset count
+    const countBadge = document.querySelector('.badge.bg-secondary');
+    if (countBadge) {
+        countBadge.textContent = '<%= testAttempts.length %> total';
+    }
+}
+
+function exportResults() {
+    // Create CSV content
+    let csvContent = "Date,Test Title,Type,Score,Percentage,Time,Status\n";
+    
+    const visibleRows = Array.from(document.querySelectorAll('.test-row')).filter(row => row.style.display !== 'none');
+    
+    visibleRows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        const testTitle = row.querySelector('h6').textContent;
+        const testType = row.dataset.testType;
+        const scoreText = cells[2].textContent.trim();
+        const timeText = cells[3].textContent.trim();
+        const status = row.dataset.status;
+        const dateText = cells[5].textContent.trim().replace(/\n/g, ' ');
+        
+        csvContent += `"${dateText}","${testTitle}","${testType}","${scoreText}","${timeText}","${status}"\n`;
+    });
+    
+    // Download CSV
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'test_history_' + new Date().toISOString().split('T')[0] + '.csv';
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+
+function deleteAttempt(attemptId) {
+    if (confirm('Are you sure you want to delete this test attempt? This action cannot be undone.')) {
+        // Make API call to delete attempt
+        fetch(`/api/test-attempts/${attemptId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + localStorage.getItem('authToken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Remove row from table
+                const row = document.querySelector(`[data-attempt-id="${attemptId}"]`);
+                if (row) row.remove();
+                
+                // Show success message
+                alert('Test attempt deleted successfully');
+                
+                // Refresh page to update counts
+                window.location.reload();
+            } else {
+                alert('Failed to delete test attempt: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Failed to delete test attempt');
+        });
+    }
+}
+</script>

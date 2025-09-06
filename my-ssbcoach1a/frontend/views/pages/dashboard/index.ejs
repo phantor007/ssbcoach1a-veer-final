@@ -1,0 +1,302 @@
+<div class="dashboard-header bg-primary text-white py-4">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="h3 mb-1">
+                    <i class="fas fa-tachometer-alt me-2"></i>
+                    <%= welcomeMessage %>
+                </h1>
+                <p class="mb-0 opacity-75">
+                    <i class="fas fa-calendar me-1"></i>
+                    <%= new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %>
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <div class="level-badge">
+                    <span class="badge bg-warning text-dark fs-6">
+                        <i class="fas fa-trophy me-1"></i>
+                        Level <%= userStats.level || 1 %>
+                    </span>
+                    <span class="badge bg-info fs-6">
+                        <i class="fas fa-coins me-1"></i>
+                        <%= userStats.points || 0 %> Points
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-4">
+    <!-- Quick Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <h5 class="card-title mb-0"><%= userStats.tests_taken || 0 %></h5>
+                            <p class="card-text opacity-75">Tests Taken</p>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-clipboard-check fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <h5 class="card-title mb-0"><%= userStats.average_score || 0 %>%</h5>
+                            <p class="card-text opacity-75">Average Score</p>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-chart-line fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <h5 class="card-title mb-0"><%= userStats.completed_tests || 0 %></h5>
+                            <p class="card-text">Completed</p>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <h5 class="card-title mb-0"><%= userStats.badges ? userStats.badges.length : 0 %></h5>
+                            <p class="card-text opacity-75">Badges Earned</p>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-medal fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Activity -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>
+                        Recent Activity
+                    </h5>
+                    <a href="/dashboard/analytics" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-chart-bar me-1"></i>
+                        View All
+                    </a>
+                </div>
+                <div class="card-body">
+                    <% if (recentActivity && recentActivity.length > 0) { %>
+                        <div class="activity-list">
+                            <% recentActivity.forEach(function(activity, index) { %>
+                                <div class="activity-item <%= index === recentActivity.length - 1 ? '' : 'border-bottom' %> pb-3 mb-3">
+                                    <div class="d-flex align-items-start">
+                                        <div class="activity-icon me-3">
+                                            <% if (activity.type === 'test_attempt') { %>
+                                                <div class="bg-primary text-white rounded-circle p-2">
+                                                    <i class="fas fa-clipboard-check"></i>
+                                                </div>
+                                            <% } else { %>
+                                                <div class="bg-secondary text-white rounded-circle p-2">
+                                                    <i class="fas fa-activity"></i>
+                                                </div>
+                                            <% } %>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1"><%= activity.title %></h6>
+                                            <p class="text-muted small mb-1"><%= activity.description %></p>
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar me-1"></i>
+                                                <%= activity.timestamp ? new Date(activity.timestamp).toLocaleDateString() : 'Recently' %>
+                                            </small>
+                                        </div>
+                                        <% if (activity.score) { %>
+                                            <div class="activity-score">
+                                                <span class="badge <%= activity.score >= 70 ? 'bg-success' : activity.score >= 50 ? 'bg-warning' : 'bg-danger' %>">
+                                                    <%= activity.score %>%
+                                                </span>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        </div>
+                    <% } else { %>
+                        <div class="text-center py-4">
+                            <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No recent activity</h6>
+                            <p class="text-muted">Start taking tests to see your activity here.</p>
+                            <a href="/tests" class="btn btn-primary">
+                                <i class="fas fa-play me-2"></i>
+                                Take Your First Test
+                            </a>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- Available Tests -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clipboard-list me-2"></i>
+                        Available Tests
+                    </h5>
+                    <a href="/tests" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-eye me-1"></i>
+                        View All
+                    </a>
+                </div>
+                <div class="card-body">
+                    <% if (availableTests && availableTests.length > 0) { %>
+                        <div class="row">
+                            <% availableTests.slice(0, 4).forEach(function(test) { %>
+                                <div class="col-md-6 mb-3">
+                                    <div class="test-card border rounded p-3 h-100">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h6 class="mb-0"><%= test.title %></h6>
+                                            <% if (test.is_premium) { %>
+                                                <span class="badge bg-warning text-dark">Premium</span>
+                                            <% } else { %>
+                                                <span class="badge bg-success">Free</span>
+                                            <% } %>
+                                        </div>
+                                        <p class="text-muted small mb-2">
+                                            <%= test.description ? test.description.substring(0, 80) + '...' : 'Practice test' %>
+                                        </p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">
+                                                <i class="fas fa-clock me-1"></i>
+                                                <%= test.time_limit || 60 %> mins
+                                            </small>
+                                            <a href="/tests/<%= test.id %>" class="btn btn-primary btn-sm">
+                                                <i class="fas fa-play me-1"></i>
+                                                Start
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        </div>
+                    <% } else { %>
+                        <div class="text-center py-3">
+                            <i class="fas fa-clipboard-list fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">No tests available at the moment.</p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Progress Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Your Progress
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="progress-item mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small class="text-muted">Current Level</small>
+                            <small class="text-muted"><%= userStats.level || 1 %>/10</small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: <%= ((userStats.level || 1) * 10) %>%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-item mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small class="text-muted">Average Score</small>
+                            <small class="text-muted"><%= userStats.average_score || 0 %>%</small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" style="width: <%= userStats.average_score || 0 %>%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-item">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small class="text-muted">Tests Completed</small>
+                            <small class="text-muted"><%= userStats.completed_tests || 0 %></small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-info" style="width: <%= Math.min((userStats.completed_tests || 0) * 10, 100) %>%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/tests" class="btn btn-primary btn-sm">
+                            <i class="fas fa-play me-2"></i>
+                            Take Practice Test
+                        </a>
+                        <a href="/coaches" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-user-tie me-2"></i>
+                            Find Expert Coach
+                        </a>
+                        <a href="/dashboard/profile" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-user-edit me-2"></i>
+                            Update Profile
+                        </a>
+                        <a href="/centers" class="btn btn-outline-info btn-sm">
+                            <i class="fas fa-building me-2"></i>
+                            SSB Centers
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Motivational Quote -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-quote-left text-primary fa-2x mb-3"></i>
+                    <blockquote class="blockquote">
+                        <p class="mb-0">"Success is not final, failure is not fatal: it is the courage to continue that counts."</p>
+                    </blockquote>
+                    <footer class="blockquote-footer mt-2">
+                        <cite title="Source Title">Winston Churchill</cite>
+                    </footer>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

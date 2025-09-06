@@ -1,0 +1,351 @@
+<!-- Pricing Page -->
+<div class="hero-section bg-primary text-white">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="display-4 fw-bold mb-4">Choose Your Plan</h1>
+                <p class="lead mb-4">
+                    Start your SSB preparation journey with the plan that fits your needs and budget.
+                </p>
+                <div class="d-inline-flex align-items-center bg-white bg-opacity-10 rounded-pill px-3 py-2">
+                    <i class="fas fa-shield-check me-2 text-warning"></i>
+                    <small>30-day money-back guarantee on all plans</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pricing Cards Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 justify-content-center">
+            <% pricingPlans.forEach(function(plan) { %>
+                <div class="col-lg-4 col-md-6">
+                    <div class="card pricing-card h-100 shadow-sm <%= plan.popular ? 'border-primary' : '' %> position-relative">
+                        <% if (plan.popular) { %>
+                            <div class="position-absolute top-0 start-50 translate-middle">
+                                <span class="badge bg-primary rounded-pill px-3 py-2">Most Popular</span>
+                            </div>
+                        <% } %>
+                        
+                        <div class="card-header text-center bg-white border-0 pt-4">
+                            <h4 class="card-title fw-bold <%= plan.popular ? 'text-primary' : '' %>"><%= plan.name %></h4>
+                            <div class="price-display my-3">
+                                <% if (plan.price === 0) { %>
+                                    <span class="h2 fw-bold text-success">Free</span>
+                                <% } else { %>
+                                    <span class="h2 fw-bold">₹<%= plan.price.toLocaleString() %></span>
+                                <% } %>
+                                <small class="text-muted d-block"><%= plan.period %></small>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body d-flex flex-column">
+                            <ul class="list-unstyled flex-grow-1">
+                                <% plan.features.forEach(function(feature) { %>
+                                    <li class="mb-2 d-flex align-items-start">
+                                        <i class="fas fa-check text-success me-2 mt-1"></i>
+                                        <span><%= feature %></span>
+                                    </li>
+                                <% }); %>
+                            </ul>
+                            
+                            <div class="mt-4">
+                                <% if (user) { %>
+                                    <% if (plan.price === 0) { %>
+                                        <a href="/dashboard" class="btn <%= plan.buttonClass %> w-100">
+                                            <i class="fas fa-arrow-right me-2"></i><%= plan.buttonText %>
+                                        </a>
+                                    <% } else { %>
+                                        <button class="btn <%= plan.buttonClass %> w-100" onclick="selectPlan('<%= plan.name %>', <%= plan.price %>)">
+                                            <i class="fas fa-crown me-2"></i><%= plan.buttonText %>
+                                        </button>
+                                    <% } %>
+                                <% } else { %>
+                                    <a href="/auth/register" class="btn <%= plan.buttonClass %> w-100">
+                                        <i class="fas fa-rocket me-2"></i><%= plan.buttonText %>
+                                    </a>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }); %>
+        </div>
+    </div>
+</section>
+
+<!-- Feature Comparison Table -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Detailed Feature Comparison</h2>
+            <p class="lead text-muted">See exactly what's included in each plan</p>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-striped bg-white rounded shadow-sm">
+                <thead class="table-primary">
+                    <tr>
+                        <th scope="col" class="border-0">Features</th>
+                        <th scope="col" class="border-0 text-center">Free</th>
+                        <th scope="col" class="border-0 text-center">Premium</th>
+                        <th scope="col" class="border-0 text-center">Pro</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="fw-semibold">Practice Tests per Month</td>
+                        <td class="text-center">5</td>
+                        <td class="text-center">Unlimited</td>
+                        <td class="text-center">Unlimited</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">Performance Analytics</td>
+                        <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                        <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                        <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">AI-Powered Feedback</td>
+                        <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                        <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                        <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">Expert Coach Sessions</td>
+                        <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                        <td class="text-center">2 per month</td>
+                        <td class="text-center">Unlimited</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">Mock Interviews</td>
+                        <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                        <td class="text-center">1 per month</td>
+                        <td class="text-center">4 per month</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">Study Material Access</td>
+                        <td class="text-center">Basic</td>
+                        <td class="text-center">Complete</td>
+                        <td class="text-center">Complete + Exclusive</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">Priority Support</td>
+                        <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                        <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                        <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">Personal Mentoring</td>
+                        <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                        <td class="text-center"><i class="fas fa-times text-danger"></i></td>
+                        <td class="text-center"><i class="fas fa-check text-success"></i></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Success Stories Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">What Our Premium Students Say</h2>
+            <p class="lead text-muted">Real testimonials from successful candidates</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-center mb-3">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face" 
+                                 alt="Success Story" 
+                                 class="rounded-circle"
+                                 style="width: 80px; height: 80px; object-fit: cover;">
+                        </div>
+                        <blockquote class="text-center">
+                            <p class="fst-italic">"The Premium plan's mock interviews and AI feedback were game-changers. Got recommended in my second attempt!"</p>
+                            <footer class="blockquote-footer mt-3">
+                                <strong>Arjun Singh</strong><br>
+                                <small class="text-muted">Selected in Indian Army</small>
+                            </footer>
+                        </blockquote>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-center mb-3">
+                            <img src="https://images.unsplash.com/photo-1494790108755-2616b612b647?w=80&h=80&fit=crop&crop=face" 
+                                 alt="Success Story" 
+                                 class="rounded-circle"
+                                 style="width: 80px; height: 80px; object-fit: cover;">
+                        </div>
+                        <blockquote class="text-center">
+                            <p class="fst-italic">"Worth every penny! The personalized study plan and expert guidance made all the difference."</p>
+                            <footer class="blockquote-footer mt-3">
+                                <strong>Priya Patel</strong><br>
+                                <small class="text-muted">Selected in Indian Air Force</small>
+                            </footer>
+                        </blockquote>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-center mb-3">
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face" 
+                                 alt="Success Story" 
+                                 class="rounded-circle"
+                                 style="width: 80px; height: 80px; object-fit: cover;">
+                        </div>
+                        <blockquote class="text-center">
+                            <p class="fst-italic">"The Pro plan's unlimited coaching sessions gave me the confidence I needed. Highly recommended!"</p>
+                            <footer class="blockquote-footer mt-3">
+                                <strong>Rahul Kumar</strong><br>
+                                <small class="text-muted">Selected in Indian Navy</small>
+                            </footer>
+                        </blockquote>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Frequently Asked Questions</h2>
+            <p class="lead text-muted">Got questions? We've got answers!</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="accordion" id="pricingFAQ">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                Can I upgrade or downgrade my plan anytime?
+                            </button>
+                        </h2>
+                        <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#pricingFAQ">
+                            <div class="accordion-body">
+                                Yes, you can upgrade or downgrade your plan at any time. When you upgrade, you'll be charged the prorated amount for the remaining billing period. When you downgrade, the change will take effect at your next billing cycle.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                What payment methods do you accept?
+                            </button>
+                        </h2>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#pricingFAQ">
+                            <div class="accordion-body">
+                                We accept all major credit/debit cards, UPI, net banking, and digital wallets. All payments are processed securely through our encrypted payment gateway.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                Is there a money-back guarantee?
+                            </button>
+                        </h2>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#pricingFAQ">
+                            <div class="accordion-body">
+                                Yes, we offer a 30-day money-back guarantee on all premium plans. If you're not satisfied with your purchase within 30 days, we'll provide a full refund, no questions asked.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                Do you offer student discounts?
+                            </button>
+                        </h2>
+                        <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#pricingFAQ">
+                            <div class="accordion-body">
+                                Yes, we offer special discounts for students and group enrollments. Contact our support team with your student ID or group details for more information on available discounts.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h3 class="fw-bold mb-3">Ready to Start Your SSB Journey?</h3>
+                <p class="lead mb-0">
+                    Join thousands of successful candidates who chose SSB Coach 1A for their preparation. 
+                    Your dream of becoming an officer is just one step away.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <% if (!user) { %>
+                    <a href="/auth/register" class="btn btn-warning btn-lg px-4">
+                        <i class="fas fa-rocket me-2"></i>Start Free Trial
+                    </a>
+                <% } else { %>
+                    <a href="/dashboard" class="btn btn-warning btn-lg px-4">
+                        <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                    </a>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.pricing-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.pricing-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1) !important;
+}
+
+.pricing-card.border-primary {
+    border-width: 2px !important;
+}
+
+.price-display {
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+</style>
+
+<% if (user) { %>
+<script>
+function selectPlan(planName, price) {
+    // Show confirmation modal or redirect to payment
+    if (confirm(`Are you sure you want to subscribe to the ${planName} plan for ₹${price.toLocaleString()}?`)) {
+        // Redirect to payment page or show payment modal
+        window.location.href = `/payment?plan=${encodeURIComponent(planName)}&price=${price}`;
+    }
+}
+</script>
+<% } %>
